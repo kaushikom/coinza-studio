@@ -118,7 +118,7 @@ footer{border-top:1px solid var(--border);padding-block:40px}
 footer .brand{font-size:26px;margin-bottom:10px}
 .options{gap:18px;font-size:14px;color:var(--muted)}
 .options a{color:var(--ink);font-weight:650}
-/* Preview controls */
+/* Dialog controls */
 html:has(dialog[open]){overflow:hidden}
 dialog{border:1px solid var(--border);border-radius:var(--r);background:var(--panel);color:var(--ink);max-height:92dvh;width:min(470px,94%);max-width:94%;padding:32px;overscroll-behavior:contain}
 dialog::backdrop{background:#100d26ab;backdrop-filter:blur(6px)}
@@ -158,14 +158,46 @@ dialog small,.back{display:block;text-align:center;margin-top:14px}
 .text-link{font-weight:600;text-decoration:underline;text-underline-offset:6px}
 .lead small{display:block;margin-top:20px;font-size:14px}
 .deck{position:relative;width:46%;aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(ellipse,#484b36,transparent 68%)}
-.poster{width:60%;aspect-ratio:2/3;border-radius:5%;position:absolute;box-shadow:0 12px 40px #0004}
-.poster.p2{transform:rotate(15deg) translate(23%,-3%)}
-.poster.p1{transform:rotate(-14deg) translate(-24%,-4%)}
-.poster.p0{transform:rotate(4deg);display:flex;flex-direction:column;align-items:start;justify-content:space-between;padding:3%;box-shadow:0 0 0 4px #fff,0 8px 28px #1115}
-.poster b{background:#121212cc;padding:5px 10px;border-radius:50px;font-size:12px}
-.poster>div{display:flex;width:100%;gap:10px}
-.poster button{background:#111;border-radius:80px;flex:1;padding:12px 0;font-weight:720;font-size:clamp(13px,1.1vw,16px)}
-.poster button+button{background:var(--accent);color:#121212}
+.deck{isolation:isolate;--front:rotate(4deg);--left:rotate(-14deg) translate(-24%,-4%);--right:rotate(15deg) translate(23%,-3%)}
+.poster,.ad-tools{width:60%;aspect-ratio:2/3;border-radius:5%;position:absolute}
+.poster{box-shadow:0 12px 40px #0004;pointer-events:none}
+.poster[data-slot="0"]{transform:var(--front);z-index:3}
+.poster[data-slot="1"]{transform:var(--left);z-index:2}
+.poster[data-slot="2"]{transform:var(--right);z-index:1}
+.poster:before{content:'';position:absolute;inset:0;box-shadow:0 0 0 4px white;border-radius:inherit;opacity:0}
+.poster[data-slot="0"]:before{opacity:1}
+.ad-tools{transform:var(--front);z-index:4;display:flex;flex-direction:column;align-items:start;padding:3%}
+.ad-count{background:#121212dd;padding:5px 10px;border-radius:50px;font-size:12px;font-weight:700}
+.ad-count span{display:inline-block;width:12px;margin-left:3px;font-size:10px}
+.next-ad{flex:1;width:100%;border-radius:10px}
+.next-ad:hover{transform:none}
+.votes{display:flex;width:100%;gap:10px}
+.votes button{background:#111;border-radius:80px;flex:1;padding:12px 0;font-weight:720;font-size:clamp(13px,1.1vw,16px)}
+.votes button+button{background:var(--accent);color:#121212}
+@keyframes bringForward{
+  0%{transform:var(--left);z-index:2}
+  45%{transform:translate(-31%,-5%) rotate(-10deg) scale(1.02);z-index:2}
+  46%{z-index:3}
+  100%{transform:var(--front);z-index:3}
+}
+@keyframes sendBack{
+  0%{transform:var(--front);z-index:3}
+  45%{transform:translate(31%,1%) rotate(13deg) scale(.98);z-index:3}
+  46%{z-index:1}
+  100%{transform:var(--right);z-index:1}
+}
+@keyframes crossBack{
+  0%{transform:var(--right);z-index:1}
+  45%{transform:translateY(-6%) scale(.92);z-index:1}
+  100%{transform:var(--left);z-index:2}
+}
+@media(prefers-reduced-motion:no-preference){
+  .cycling .poster{animation-duration:.68s;animation-timing-function:ease-in-out}
+  .cycling .poster[data-slot="0"]{animation-name:bringForward}
+  .cycling .poster[data-slot="1"]{animation-name:crossBack}
+  .cycling .poster[data-slot="2"]{animation-name:sendBack}
+  .cycling .poster:before{transition:opacity .25s .2s}
+}
 .ticker{background:var(--accent);color:#111;font-size:clamp(22px,2.4vw,36px);padding:26px 0}
 .ticker .wrap,.ticker span{display:flex;align-items:center;justify-content:space-between}
 .ticker span{gap:1.8vw}
@@ -288,11 +320,11 @@ dialog small,.back{display:block;text-align:center;margin-top:14px}
 .creative:after{content:'';position:absolute;inset:-10px;background:var(--campaigns) 0 46% / 300% auto;filter:blur(24px);opacity:.52}
 .creative.p1:after{background-position:50%}
 .creative.p2:after{background-position:100%}
-/* Short, finite hero motion. Only the visible marquee runs continuously. */
+/* Initial motion before the deck starts cycling. */
 @keyframes tiltCard{0%,100%{rotate:0deg}45%{rotate:-4deg}70%{rotate:1deg}}
 @keyframes cue{0%,100%{transform:translateY(0)}45%{transform:translateY(-7px) rotate(6deg)}}
 @media(prefers-reduced-motion:no-preference){
-  .studio .poster.p0{animation:tiltCard 1.65s .75s ease-in-out 2}
+  .deck:not(.cycling) .poster.p0,.deck:not(.cycling) .ad-tools{animation:tiltCard 1.65s .75s ease-in-out 2}
   .studio .kicker span{animation:cue 1.5s .45s ease-in-out 2}
 }
 
@@ -300,11 +332,11 @@ dialog small,.back{display:block;text-align:center;margin-top:14px}
 @keyframes deal{from{transform:rotate(2deg) translate(0,0)}}
 @media(prefers-reduced-motion:no-preference){
   .hero h1{animation:intro .5s ease-out backwards}
-  .studio .poster.p1,.studio .poster.p2{animation:deal .68s .12s cubic-bezier(.22,.78,.25,1) backwards}
+  .deck:not(.cycling) .poster.p1,.deck:not(.cycling) .poster.p2{animation:deal .68s .12s cubic-bezier(.22,.78,.25,1) backwards}
 }
 
 
-/* Interactive programme preview */
+/* Campaign dashboard */
 .dashboard{display:grid;grid-template-columns:.84fr 1.16fr;align-items:center;gap:6%;border-top:1px solid var(--border)}
 .dash-copy h2{line-height:1.03}
 .dash-copy>p{max-width:27em}

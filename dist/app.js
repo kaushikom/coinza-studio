@@ -46,16 +46,21 @@ const people = [
   ['Vikram Shah','Shopkeeper','Pune','How would I confirm the payment has reached my bank account?']
 ];
 const face = i => `<span class="face f${i}" aria-hidden="true"></span>`;
+const products = ['Orange running shoes','Red headphones','Sparkling lemon drink'];
 const studioHero = `
 <section class="wrap hero"><div class="lead">
-  <div class="kicker"><span></span> Coinza &nbsp; / &nbsp; Programme preview</div>
+  <div class="kicker"><span></span> Coinza &nbsp; / &nbsp; 15-day programme</div>
   <h1>Watch ads. <br><em>Get Paid.</em></h1>
   <p>Review about 10 ads a day for 15 days. Try a sample on your phone and see what you could earn after fees.</p>
   <div class="actions">${earningsButton}<a class="text-link" href="#how">How it works</a></div>
   <small>Upfront fee from ₹2,000 · Payouts aren’t guaranteed</small>
-</div><div class="deck">
-  <div class="poster p2"></div><div class="poster p1"></div>
-  <div class="poster p0"><b>Sample ad &nbsp; 01 / 03</b><div><button data-vote="Skip">${icon('close')} Skip</button><button data-vote="Watch">${icon('play')} Watch</button></div></div>
+</div><div class="deck" role="region" aria-label="Sample ads" aria-roledescription="carousel">
+  ${products.map((product,i)=>`<div class="poster p${i}" data-slot="${i}" aria-hidden="true"></div>`).join('')}
+  <div class="ad-tools">
+    <button class="ad-count" aria-label="Pause ad rotation"></button>
+    <button class="next-ad" aria-label="Show next ad"></button>
+    <div class="votes"><button data-vote="Skip">${icon('close')} Skip</button><button data-vote="Watch">${icon('play')} Watch</button></div>
+  </div>
 </div></section>
 <div class="ticker"><div class="wrap">${['15 days','~10 ads daily','5 tiers','Fee from ₹2,000'].map(t=>`<span>${icon('spark')}${t}</span>`).join('')}</div></div>`;
 const steps = [
@@ -67,17 +72,17 @@ const how = `<section class="wrap block how" id="how"><div class="heading"><div>
 <div class="cards">${steps.map(([i,t,p],n)=>`<article><div class="row"><i>${icon(i)}</i><b>0${n+1}</b></div><h3>${t}</h3><p>${p}</p></article>`).join('')}</div></section>`;
 const dashboard = `<section class="wrap block dashboard" id="dashboard" aria-labelledby="dashboard-title">
   <div class="dash-copy">
-    <div class="kicker">Interactive dashboard preview</div>
+    <div class="kicker">Campaign dashboard</div>
     <h2 id="dashboard-title">Your 15 days<br>at a glance</h2>
     <p>Pick a day to see how many reviews are left. Try the next one and watch your progress update.</p>
-    <div class="day-picker" role="group" aria-label="Preview a campaign day">
+    <div class="day-picker" role="group" aria-label="Choose an example day">
       ${[1,8,15].map(day=>`<button data-day="${day}" aria-pressed="${day===8}">Day ${day}</button>`).join('')}
     </div>
     <div class="pay-note"><i>${icon('wallet')}</i><div><b>One proposed payout after day 15</b><p>Reviews count towards completion. There’s no daily payout. You must finish every review to qualify, and payment isn’t guaranteed.</p></div></div>
   </div>
   <div class="dash-stage">
     <div class="dash-screen">
-      <div class="dash-top">${logo}<span>Demo data</span></div>
+      <div class="dash-top">${logo}<span>Example day</span></div>
       <div class="dash-status" aria-live="polite" aria-atomic="true"></div>
       <div class="dash-chart" aria-hidden="true"></div>
       <div class="dash-axis"><span>Day 1</span><span>Day 8</span><span>Day 15</span></div>
@@ -104,7 +109,7 @@ const plans = `<section id="tiers"><div class="wrap block"><div class="kicker">C
 </div></section>`;
 const payments = `<section id="payments" class="wrap block">
   <div><div class="kicker">Payment safety</div><h2>UPI & bank transfers</h2>
-  <p>Coinza plans to use UPI for most payments, with bank transfers as an alternative. This preview cannot send or collect money.</p>
+  <p>Coinza plans to use UPI for most payments, with bank transfers as an alternative.</p>
   <div class="apps">${[['phonepe','PhonePe'],['paytm','Paytm'],['googlepay','Google Pay']].map(([file,name])=>`<div><img alt="" loading="lazy" width="36" height="36" src="assets/${file}.jpg">${name}</div>`).join('')}</div>
   <small>Examples of UPI apps. No partnership or endorsement is implied.</small></div>
   <aside><i>${icon('shield')}</i><h3>Protect your account</h3>
@@ -121,7 +126,7 @@ const questions = [
  ['How much would I earn?', 'The proposed total payout includes your upfront fee. For example, the Starter tier costs ₹2,000 and the proposed payout is ₹3,000. That leaves ₹1,000 in earnings after the fee. You must complete every assigned review over 15 days. Payment dates and eligibility are still pending.'],
  ['What if I miss a day or leave early?', 'Missing a review could affect your whole payout, including the amount you paid upfront. Rules for missed days and cancellations are still pending.'],
  ['Who can join the invite-only tiers?', 'Select and Signature are reserved for Premium customers who receive an invitation. Neither tier is open to public enrolment.'],
- ['Can I enrol today?', 'This is a design preview. You can try a sample ad or explore a tier without sharing personal details or paying. Enrolment is closed.']
+ ['Can I enrol today?', 'Enrolment is currently closed. You can still try a sample review and compare the five tiers.']
 ];
 const faq = `<section id="faq"><div class="wrap block"><div><div class="kicker">FAQs</div><h2>Your questions, <br>answered</h2></div><div>${questions.map(([q,a])=>`<details><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('')}</div></div></section>`;
 document.body.innerHTML = `
@@ -129,8 +134,8 @@ document.body.innerHTML = `
 <main>${studioHero}
 ${how}${dashboard}${plans}${payments}${stories}${faq}
 ${lastCall}</main>
-<footer><div class="wrap"><div>${logo}<small>Programme preview · Enrolment closed</small></div><div class="options"><a href="#payments">Payment safety</a><a href="#faq">FAQs</a><a href="#top">Back to top</a></div></div></footer>
-<dialog aria-labelledby="modal-title"><button class="close" aria-label="Close preview">${icon('close')}</button><div class="content"></div></dialog>`;
+<footer><div class="wrap"><div>${logo}<small>Enrolment is currently closed</small></div><div class="options"><a href="#payments">Payment safety</a><a href="#faq">FAQs</a><a href="#top">Back to top</a></div></div></footer>
+<dialog aria-labelledby="modal-title"><button class="close" aria-label="Close dialog">${icon('close')}</button><div class="content"></div></dialog>`;
 const $ = s => document.querySelector(s);
 const menu = $('.menu');
 function toggleMenu(open) {
@@ -144,6 +149,45 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape') toggleMenu(false) 
 const reviewRail = $('.marquee');
 const track = $('.track');
 const fewerEffects = matchMedia('(prefers-reduced-motion: reduce)');
+
+// The faces change slots, while the controls keep their position and keyboard focus.
+const deck = $('.deck');
+const posters = [...deck.querySelectorAll('.poster')];
+const counter = $('.ad-count');
+let front = 0, deckVisible = false, stopped = fewerEffects.matches, timer;
+function scheduleAd(){
+  clearTimeout(timer);
+  if(stopped || !deckVisible || document.hidden || $('dialog').open ||
+     deck.querySelector('.votes button:is(:hover,:focus-visible)')) return;
+  timer = setTimeout(nextAd,5000);
+}
+function labelAd(){
+  counter.innerHTML = `Sample ad &nbsp; 0${front+1} / 03 <span aria-hidden="true">${stopped?'▶':'Ⅱ'}</span>`;
+  counter.setAttribute('aria-label',stopped?'Resume ad rotation':'Pause ad rotation');
+  $('.next-ad').setAttribute('aria-label',`${products[front]}. Show next ad`);
+  for(const button of deck.querySelectorAll('[data-vote]'))button.dataset.demo=front;
+}
+function nextAd(){
+  front=(front+1)%products.length;
+  deck.classList.add('cycling');
+  posters.forEach((poster,i)=>poster.dataset.slot=(i-front+products.length)%products.length);
+  labelAd();
+  scheduleAd();
+}
+$('.next-ad').onclick=nextAd;
+counter.onclick=()=>{stopped=!stopped;labelAd();scheduleAd()};
+fewerEffects.addEventListener('change',()=>{stopped=fewerEffects.matches;labelAd();scheduleAd()});
+new IntersectionObserver(([entry])=>{
+  deckVisible=entry.isIntersecting;
+  scheduleAd();
+}).observe(deck);
+for(const event of ['pointerover','pointerleave','focusin','focusout']){
+  $('.votes').addEventListener(event,()=>requestAnimationFrame(scheduleAd));
+}
+document.addEventListener('visibilitychange',scheduleAd);
+$('dialog').addEventListener('close',scheduleAd);
+labelAd();
+
 let current = 0, paused = fewerEffects.matches, visible = false;
 function renderReviews(){
   const items = people.map((_,offset)=>{
@@ -213,21 +257,21 @@ const modal = $('dialog');
 function show(html) {
   $('.content').innerHTML=html;
   if(!modal.open) modal.showModal();
+  clearTimeout(timer);
   updateMotion();
   modal.scrollTop = 0;
   $('.close').focus({preventScroll:true});
 }
-function preview(n) {
+function showTier(n) {
   const [name,desc,fee]=tiers[n];
-  show(`<div class="kicker">Public tier preview</div><h2 id="modal-title">Coinza ${name}</h2>
+  show(`<div class="kicker">Campaign details</div><h2 id="modal-title">Coinza ${name}</h2>
   <label>Public tier<select id="tier">${tiers.map(([t,,f],i)=>`<option value="${i}" ${i===n?'selected':''}>${t} · ${money(f)} upfront</option>`).join('')}</select></label>
   <p>${desc} · Around 10 ads daily for 15 days.</p>
   ${amounts(fee)}
-  <p>Enrolment is closed. This preview takes no payments. You could lose your fee if you don’t receive a payout.</p>
+  <p>Enrolment is closed. You could lose your fee if you don’t receive a payout.</p>
   <button class="btn" data-demo="${n}">Try a sample review</button>`);
-  $('#tier').onchange=e=>{preview(+e.target.value);$('#tier').focus()};
+  $('#tier').onchange=e=>{showTier(+e.target.value);$('#tier').focus()};
 }
-const products = ['Orange running shoes','Red headphones','Sparkling lemon drink'];
 // Simulated sessions. Day 1, 8 and 15 are separate snapshots, not a live account.
 const initialCounts = {1:0, 8:8, 15:9};
 const dailyCounts = {...initialCounts};
@@ -247,14 +291,14 @@ function renderDashboard(day){
   $('.dash-next').innerHTML=completed<10?
     `<div class="thumb p${ad}"></div><div><small>Up next · ${completed+1} of 10</small><b>${products[ad]}</b></div>
     <button data-practice="${ad}" aria-label="Try the next sample review">${icon('play')} Try it</button>`:
-    `<i>${icon('tick')}</i><div><small>Sample complete</small><b>${day===15?'No payment issued':'10 of 10 reviewed'}</b></div><button data-reset-day>Reset</button>`;
+    `<i>${icon('tick')}</i><div><small>Sample complete</small><b>${day===15?'All 15 days complete':'10 of 10 reviewed'}</b></div><button data-reset-day>Reset</button>`;
 }
 renderDashboard(selectedDay);
 function calculator(){
   show(`<div class="kicker">Public tiers · 15-day estimate</div><h2 id="modal-title">Earnings after fees</h2>
     <label>Public tier<select id="calc-tier">${tiers.map(([name,,fee],i)=>`<option value="${i}">${name} · ${money(fee)} upfront</option>`).join('')}</select></label>
     <div class="calc-result" aria-live="polite"></div>
-    <p>Completing all reviews is required. Eligibility and payment dates are unconfirmed. This is an illustration only.</p>
+    <p>Completing all reviews is required. Eligibility and payment dates are unconfirmed. The figures above are estimates.</p>
     <a class="btn" href="#tiers">Compare all tiers</a>`);
   const select=$('#calc-tier');
   function calculate(){
@@ -309,6 +353,6 @@ document.addEventListener('click',e=>{
     renderDashboard(selectedDay);
     $('.dash-next button').focus({preventScroll:true});
   }
-  if('plan' in data) preview(+data.plan);
+  if('plan' in data) showTier(+data.plan);
   if('demo' in data || data.vote) demo(+data.demo||0,data.vote);
 });
