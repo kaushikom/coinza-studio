@@ -1,3 +1,13 @@
+const designs = ['Studio','Loop','Circle'];
+const requestedDesign = new URLSearchParams(location.search).get('design');
+const design = designs.find(name => name.toLowerCase() === requestedDesign) || (requestedDesign === 'index' ? 'Loop' : 'Studio');
+document.body.className = design.toLowerCase();
+document.title = 'Coinza · ' + design + ' — Watch ads. Get Paid.';
+document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body).getPropertyValue('--bg').trim();
+const switcher = `<nav class="designs" id="top" aria-label="Choose a design">${designs.map(name =>
+  `<a href="?design=${name.toLowerCase()}" ${design === name ? 'aria-current="page"' : ''}>${name}</a>`
+).join('')}</nav>`;
+
 const icons = {
   lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
   shield:'<path d="M12 2 3 5v6q0 7 9 11 9-4 9-11V5Z"/><path d="m8 11 3 3 5-5"/>',
@@ -47,22 +57,43 @@ const people = [
 ];
 const face = i => `<span class="face f${i}" aria-hidden="true"></span>`;
 const products = ['Orange running shoes','Red headphones','Sparkling lemon drink'];
-const studioHero = `
-<section class="wrap hero"><div class="lead">
-  <div class="kicker"><span></span> Coinza &nbsp; / &nbsp; 15-day programme</div>
-  <h1>Watch ads. <br><em>Get Paid.</em></h1>
-  <p>Review about 10 ads a day for 15 days. Try a sample on your phone and see what you could earn after fees.</p>
-  <div class="actions">${earningsButton}<a class="text-link" href="#how">How it works</a></div>
-  <small>Upfront fee from ₹2,000 · Payouts aren’t guaranteed</small>
-</div><div class="deck" role="region" aria-label="Sample ads" aria-roledescription="carousel">
+const studio = design === 'Studio';
+const loop = design === 'Loop';
+const stats = [['date','15 days','Duration'],['ads','~10 ads','Per day'],['layers',tiers.length+privateTiers.length+' tiers','Campaign levels'],['wallet',money(tiers[0][2]),'Starting fee']];
+const statsBar = `<div class="stats"><div class="wrap">${stats.map(([type,title,label])=>`<div><i>${icon(type)}</i><span><b>${title}</b>${label}</span></div>`).join('')}</div></div>`;
+const studioDeck = `<div class="deck" role="region" aria-label="Sample ads" aria-roledescription="carousel">
   ${products.map((product,i)=>`<div class="poster p${i}" data-slot="${i}" aria-hidden="true"></div>`).join('')}
   <div class="ad-tools">
     <button class="ad-count" aria-label="Pause ad rotation"></button>
     <button class="next-ad" aria-label="Show next ad"></button>
     <div class="votes"><button data-vote="Skip">${icon('close')} Skip</button><button data-vote="Watch">${icon('play')} Watch</button></div>
   </div>
-</div></section>
-<div class="ticker"><div class="wrap">${['15 days','~10 ads daily','5 tiers','Fee from ₹2,000'].map(t=>`<span>${icon('spark')}${t}</span>`).join('')}</div></div>`;
+</div>`;
+const loopArt = `
+  <div class="art">
+    <div class="backdrop"></div>
+    <div class="model"><img src="assets/hero.webp" alt="A woman wearing headphones smiling at her phone"></div>
+    <svg class="rays" viewBox="0 0 65 62" aria-hidden="true"><path d="M9 34 4 7M24 40 40 6M36 54l24-12"/></svg>
+    <svg class="doodle" viewBox="0 0 120 94" aria-hidden="true"><path d="M5 5C-9 75 89 83 80 42C75 17 45 37 58 64Q73 93 113 79M101 67l14 12-11 12"/></svg>
+    <button data-demo class="video" aria-label="Try the trainer ad"><span class="shoe"><i>${icon('play')}</i><span class="progress"></span></span></button>
+    <button data-demo="0" class="rating" aria-label="Try rating an ad"><b>Rate this ad</b><span>${icon('star').repeat(5)}</span><svg class="cursor" viewBox="0 0 38 43" aria-hidden="true"><path d="M2 2 34 18l-13 3 9 14-6 4-9-15-9 10Z" fill="#201938" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg></button>
+    <span class="shine" aria-hidden="true">✦</span>
+  </div>`;
+const portrait = (side, person, badge) => `<div class="portrait ${side}" aria-hidden="true">${face(person)}<i>${icon(badge)}</i></div>`;
+const underline = '<svg viewBox="0 0 330 26" preserveAspectRatio="none" aria-hidden="true"><path d="M3 18Q125-8 323 9Q335 12 325 15C221 10 116 19 55 24Q51 24 56 21L95 14Q40 17 5 23Q-1 23 3 18" fill="currentColor"/></svg>';
+const hero = `
+<section class="wrap hero">
+  ${design === 'Circle' ? portrait('left',0,'chat') : ''}
+  <div class="lead">
+    ${loop ? `<span class="pill">${icon('spark')}Paid ad reviews in India</span>` : '<div class="kicker"><span></span> Coinza &nbsp; / &nbsp; 15-day programme</div>'}
+    <h1>Watch ads. <br><em>Get Paid.${loop ? underline : ''}</em></h1>
+    <p>Review about 10 ads a day for 15 days. Try a sample on your phone and see what you could earn after fees.</p>
+    <div class="actions">${earningsButton}${studio ? '<a class="text-link" href="#how">How it works</a>' : sample}</div>
+    <small>Upfront fee from ₹2,000 · Payouts aren’t guaranteed</small>
+  </div>
+  ${studio ? studioDeck : loop ? loopArt : portrait('right',3,'play')}
+</section>
+${studio ? `<div class="ticker"><div class="wrap">${['15 days','~10 ads daily','5 tiers','Fee from ₹2,000'].map(t=>`<span>${icon('spark')}${t}</span>`).join('')}</div></div>` : statsBar}`;
 const steps = [
   ['layers','Compare tiers','Compare the products you’ll see, the upfront fee and the proposed payout for each tier.'],
   ['ads','Watch and review','Watch around 10 ads each day. Tell brands what caught your eye, what you remember and what you’d change.'],
@@ -130,8 +161,9 @@ const questions = [
 ];
 const faq = `<section id="faq"><div class="wrap block"><div><div class="kicker">FAQs</div><h2>Your questions, <br>answered</h2></div><div>${questions.map(([q,a])=>`<details><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('')}</div></div></section>`;
 document.body.innerHTML = `
-<header id="top"><div class="wrap">${logo}<nav id="links">${links}</nav><a class="btn small" href="#tiers">See payouts</a><button class="menu" aria-label="Toggle menu" aria-expanded="false" aria-controls="links">${icon('menu')}</button></div></header>
-<main>${studioHero}
+${switcher}
+<header><div class="wrap">${logo}<nav id="links">${links}</nav><a class="btn small" href="#tiers">See payouts</a><button class="menu" aria-label="Toggle menu" aria-expanded="false" aria-controls="links">${icon('menu')}</button></div></header>
+<main>${hero}
 ${how}${dashboard}${plans}${payments}${stories}${faq}
 ${lastCall}</main>
 <footer><div class="wrap"><div>${logo}<small>Enrolment is currently closed</small></div><div class="options"><a href="#payments">Payment safety</a><a href="#faq">FAQs</a><a href="#top">Back to top</a></div></div></footer>
@@ -152,41 +184,44 @@ const fewerEffects = matchMedia('(prefers-reduced-motion: reduce)');
 
 // The faces change slots, while the controls keep their position and keyboard focus.
 const deck = $('.deck');
-const posters = [...deck.querySelectorAll('.poster')];
-const counter = $('.ad-count');
-let front = 0, deckVisible = false, stopped = fewerEffects.matches, timer;
-function scheduleAd(){
-  clearTimeout(timer);
-  if(stopped || !deckVisible || document.hidden || $('dialog').open ||
-     deck.querySelector('.votes button:is(:hover,:focus-visible)')) return;
-  timer = setTimeout(nextAd,5000);
-}
-function labelAd(){
-  counter.innerHTML = `Sample ad &nbsp; 0${front+1} / 03 <span aria-hidden="true">${stopped?'▶':'Ⅱ'}</span>`;
-  counter.setAttribute('aria-label',stopped?'Resume ad rotation':'Pause ad rotation');
-  $('.next-ad').setAttribute('aria-label',`${products[front]}. Show next ad`);
-  for(const button of deck.querySelectorAll('[data-vote]'))button.dataset.demo=front;
-}
-function nextAd(){
-  front=(front+1)%products.length;
-  deck.classList.add('cycling');
-  posters.forEach((poster,i)=>poster.dataset.slot=(i-front+products.length)%products.length);
+let adTimer;
+if (deck) {
+  const posters = [...deck.querySelectorAll('.poster')];
+  const counter = $('.ad-count');
+  let front = 0, deckVisible = false, stopped = fewerEffects.matches;
+  function scheduleAd(){
+    clearTimeout(adTimer);
+    if(stopped || !deckVisible || document.hidden || $('dialog').open ||
+       deck.querySelector('.votes button:is(:hover,:focus-visible)')) return;
+    adTimer = setTimeout(nextAd,5000);
+  }
+  function labelAd(){
+    counter.innerHTML = `Sample ad &nbsp; 0${front+1} / 03 <span aria-hidden="true">${stopped?'▶':'Ⅱ'}</span>`;
+    counter.setAttribute('aria-label',stopped?'Resume ad rotation':'Pause ad rotation');
+    $('.next-ad').setAttribute('aria-label',`${products[front]}. Show next ad`);
+    for(const button of deck.querySelectorAll('[data-vote]'))button.dataset.demo=front;
+  }
+  function nextAd(){
+    front=(front+1)%products.length;
+    deck.classList.add('cycling');
+    posters.forEach((poster,i)=>poster.dataset.slot=(i-front+products.length)%products.length);
+    labelAd();
+    scheduleAd();
+  }
+  $('.next-ad').onclick=nextAd;
+  counter.onclick=()=>{stopped=!stopped;labelAd();scheduleAd()};
+  fewerEffects.addEventListener('change',()=>{stopped=fewerEffects.matches;labelAd();scheduleAd()});
+  new IntersectionObserver(([entry])=>{
+    deckVisible=entry.isIntersecting;
+    scheduleAd();
+  }).observe(deck);
+  for(const event of ['pointerover','pointerleave','focusin','focusout']){
+    $('.votes').addEventListener(event,()=>requestAnimationFrame(scheduleAd));
+  }
+  document.addEventListener('visibilitychange',scheduleAd);
+  $('dialog').addEventListener('close',scheduleAd);
   labelAd();
-  scheduleAd();
 }
-$('.next-ad').onclick=nextAd;
-counter.onclick=()=>{stopped=!stopped;labelAd();scheduleAd()};
-fewerEffects.addEventListener('change',()=>{stopped=fewerEffects.matches;labelAd();scheduleAd()});
-new IntersectionObserver(([entry])=>{
-  deckVisible=entry.isIntersecting;
-  scheduleAd();
-}).observe(deck);
-for(const event of ['pointerover','pointerleave','focusin','focusout']){
-  $('.votes').addEventListener(event,()=>requestAnimationFrame(scheduleAd));
-}
-document.addEventListener('visibilitychange',scheduleAd);
-$('dialog').addEventListener('close',scheduleAd);
-labelAd();
 
 let current = 0, paused = fewerEffects.matches, visible = false;
 function renderReviews(){
@@ -257,7 +292,7 @@ const modal = $('dialog');
 function show(html) {
   $('.content').innerHTML=html;
   if(!modal.open) modal.showModal();
-  clearTimeout(timer);
+  clearTimeout(adTimer);
   updateMotion();
   modal.scrollTop = 0;
   $('.close').focus({preventScroll:true});

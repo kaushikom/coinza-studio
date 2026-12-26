@@ -219,7 +219,7 @@ dialog small,.back{display:block;text-align:center;margin-top:14px}
 }
 @media(max-width:940px){
   header .wrap{height:76px}
-  nav{gap:18px;font-size:14px}
+  #links{gap:18px;font-size:14px}
   .brand{font-size:27px}
   .btn.small{font-size:14px;gap:10px;padding:0 16px;min-height:42px}
   .lead p{font-size:16px;margin-top:24px}
@@ -239,9 +239,9 @@ dialog small,.back{display:block;text-align:center;margin-top:14px}
   .menu{display:grid;place-items:center;margin-left:3px;width:36px;height:44px}
   header .small{margin-left:auto}
   header .wrap{gap:12px}
-  nav{display:none}
-  nav.open{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:0 22px 25px #10063608;align-items:stretch;padding:10px 6% 22px;gap:0}
-  nav a{padding:12px 0}
+  #links{display:none}
+  #links.open{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:0 22px 25px #10063608;align-items:stretch;padding:10px 6% 22px;gap:0}
+  #links a{padding:12px 0}
   #faq .wrap{display:block}
   #faq h2{margin-bottom:20px}
   #faq br{display:none}
@@ -395,7 +395,7 @@ dialog small,.back{display:block;text-align:center;margin-top:14px}
 .studio .outro h2{font-size:clamp(39px,3.7vw,56px)}
 .outro h2{font-size:clamp(33px,3.3vw,50px)}
 @media(min-width:801px) and (max-width:1040px){
-  nav{gap:clamp(11px,1.45vw,18px);font-size:14px}
+  #links{gap:clamp(11px,1.45vw,18px);font-size:14px}
   .dashboard{grid-template-columns:.92fr 1.08fr;gap:3%}
   .dash-stage{padding:22px 5%}
   .dash-screen{padding:5%}
@@ -507,3 +507,11 @@ select{appearance:none;padding-right:40px;background-image:url("data:image/svg+x
  .private-tier strong{font-size:15px}
  .private-tier{gap:4px;align-items:end}
 }
+
+/* Shared design switcher */
+.designs{justify-content:center;gap:5px;padding:7px 12px;background:#242329;color:#eeeef2;font-size:14px;font-weight:600}
+.designs a{padding:7px 20px;border-radius:7px;text-align:center}
+.designs a:hover{background:#3a393f;color:white}
+.designs a[aria-current]{background:white;color:#19181c}
+.designs a:focus-visible{outline-offset:1px}
+@media(max-width:400px){.designs a{padding:8px 15px}}
